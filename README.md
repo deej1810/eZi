@@ -6,7 +6,7 @@ A flashcard web app I am developing to help me practice writing Chinese characte
 Check out the live site [here](https://deej1810.github.io/eZi/)
 
 ## Features
-* **On-Screen Whiteboard:** Practice handwriting characters directly on the card, complete with a **whiteboard lock** to prevent accidental marks when zooming in on mobile/touchscreens.
+* **On-Screen Whiteboard:** Practice handwriting characters directly on the card, complete with a whiteboard lock to prevent accidental marks when zooming in on mobile/touchscreens.
 * **Stroke Order Animations:** Visual animations to guide proper stroke order.
 * **Study Mode Toggle:** Switch between practicing while looking at the target character or testing yourself from Pinyin alone.
 * **Traffic Light Sorting:** Categorise cards by confidence level to focus on tricky characters.
