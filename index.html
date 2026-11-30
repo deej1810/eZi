@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f2ed">
+<title>eZi – Chinese writing practice</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Serif+SC:wght@400;500&display=swap");
+:root{
+  color-scheme:light;
+  --bg:#f5f2ed;--paper:#fffefa;--ink:#292723;--muted:#77736d;
+  --line:#e6dfd6;--accent:#C83E37;--accent-soft:#f5e8e5;
+  --red:#c43d46;--amber:#b77b20;--green:#39795b;
+  --shadow:0 8px 28px rgba(44,32,25,.055);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#171615;--paper:#22201e;--ink:#f0ece6;--muted:#aaa29a;
+  --line:#393431;--accent:#C83E37;--accent-soft:#3b2523;
+  --red:#f07179;--amber:#e4ad52;--green:#72b58e;
+  --shadow:0 8px 28px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
+button,select{font:inherit}button{cursor:pointer}
+.shell{max-width:1120px;margin:auto;padding:25px 22px 30px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:27px;gap:14px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;border-radius:0;background:var(--accent);color:white;display:grid;place-items:center;font-family:KaiTi,"楷体",STKaiti,"Kaiti SC",serif;font-size:27px}
+.brand h1{font-size:18px;margin:0 0 2px;font-weight:650;letter-spacing:.01em}
+.brand small{color:var(--muted);font-size:11px;letter-spacing:.12em}
+.header-actions{display:flex;align-items:center;gap:9px}
+.pill{background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:650}
+.theme-toggle,.secondary,.mode,.primary,.rate{border-radius:7px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 12px;font-size:13px}
+.theme-toggle{width:38px;height:38px;padding:0;font-size:17px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:21px;align-items:start}
+.panel,.practice{background:var(--paper);border:1px solid var(--line);border-radius:7px;box-shadow:none}
+.panel{padding:16px;background:transparent;border:0;border-right:1px solid var(--line);border-radius:0}
+.panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);margin:3px 0 12px}
+.decklist{display:grid;gap:5px}
+.deck{border:0;background:transparent;text-align:left;padding:10px 11px;border-radius:9px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.deck:hover,.deck.active{background:var(--accent-soft);color:var(--accent)}
+.deck span:last-child{font-size:11px;color:var(--muted)}
+.panel-note{font-size:11px;color:var(--muted);line-height:1.55;margin:14px 2px 2px}
+.practice{padding:8px 4px 18px;min-width:0;background:transparent;border:0;border-radius:0;perspective:1100px;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)}
+.practice.fly-out{animation:flyAway .24s cubic-bezier(.55,.05,.8,.45) forwards}
+.practice.fly-in{animation:flyIn .28s cubic-bezier(.2,.7,.25,1) both}
+@keyframes flyAway{to{opacity:0;transform:translate3d(48px,-8px,0) rotate(3deg)}}
+@keyframes flyIn{from{opacity:0;transform:translate3d(-32px,5px,0) rotate(-2deg)}to{opacity:1;transform:translate3d(0,0,0) rotate(0)}}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;font-weight:700}
+.counter{font-size:12px;color:var(--muted)}
+.modes{display:flex;gap:7px;margin:17px 0;flex-wrap:wrap}
+.mode.active{background:var(--accent);color:white;border-color:var(--accent)}
+.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:650}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.secondary:hover,.mode:hover,.theme-toggle:hover{border-color:var(--accent)}
+.prompt{position:relative;min-height:145px;display:grid;place-items:center;text-align:center;border:1px solid var(--line);border-radius:7px;background:transparent;margin-bottom:14px;padding:16px}
+.prompt .counter{position:absolute;right:12px;top:10px;font-variant-numeric:tabular-nums}
+.hanzi{font-family:"KaiTi","楷体","STKaiti","Noto Serif SC","Kaiti SC",serif;font-size:82px;line-height:1.15;font-weight:400}
+.pinyin{font-size:25px;font-weight:600;letter-spacing:.02em}
+.meaning{font-size:13px;color:var(--muted);margin-top:7px;min-height:18px}
+.canvas-wrap{position:relative;width:min(100%,470px);aspect-ratio:1;margin:0 auto 12px;border:1px solid var(--line);border-radius:7px;overflow:hidden;background-color:var(--paper);
+ background-image:linear-gradient(to right,transparent calc(50% - .5px),var(--line) 50%,transparent calc(50% + .5px)),linear-gradient(to bottom,transparent calc(50% - .5px),var(--line) 50%,transparent calc(50% + .5px)),linear-gradient(45deg,transparent calc(50% - .5px),var(--line) 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),var(--line) 50%,transparent calc(50% + .5px))}
+#pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.canvas-wrap.board-locked{touch-action:pan-x pan-y pinch-zoom}
+.canvas-wrap.board-locked #pad{pointer-events:none;touch-action:pan-x pan-y pinch-zoom}
+#pad.eraser{cursor:cell}
+.ghost{position:absolute;inset:0;display:grid;place-items:center;font-family:"KaiTi","楷体","STKaiti","Noto Serif SC","Kaiti SC",serif;font-size:min(70vw,300px);color:color-mix(in srgb,var(--ink) 27%,transparent);pointer-events:none;user-select:none}
+.tools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 17px}
+.feedback{border-radius:10px;background:var(--bg);padding:12px 14px;margin:11px 0;font-size:13px;color:var(--muted);line-height:1.5;display:none}
+.feedback.show{display:block}
+.confidence{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px;margin-top:17px}
+.confidence strong{font-size:13px}
+.rates{display:flex;gap:7px;flex-wrap:wrap}
+.rate{width:38px;height:30px;padding:0;border-radius:7px;border:2px solid transparent}
+.rate[data-v="red"]{background:#d94b50}.rate[data-v="amber"]{background:#e6ad35}.rate[data-v="green"]{background:#3d9368}
+.rate.selected{outline:2px solid var(--ink);outline-offset:2px}
+.rate:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.progress{display:flex;gap:13px;flex-wrap:wrap;margin:15px 0 0}
+.stat{font-size:12px;color:var(--muted)}.stat b{color:var(--ink);font-size:15px;margin-right:4px}
+#animation{width:1px;height:1px;overflow:hidden;position:absolute;left:-9999px}
+#strokeView{width:190px;height:190px;margin:auto}
+.stroke-box{display:none;position:relative;text-align:center;padding:14px;border:1px solid var(--line);background:transparent;border-radius:7px;margin-bottom:14px}
+.stroke-box .stroke-close{position:absolute;right:8px;top:7px;border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;padding:4px 8px}
+.stroke-box h4{font-family:"Newsreader",Georgia,serif;font-size:18px;font-weight:400;margin:0 0 7px}
+.stroke-box p{display:none}
+.stroke-box.show{display:block}.stroke-box p{font-size:12px;color:var(--muted);margin:7px 0 0}
+.review-note{display:none}
+.empty{text-align:center;padding:40px 15px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-family:"Newsreader",Georgia,serif;font-size:14px;padding:26px 0 5px}
+@media(max-width:760px){
+ .layout{grid-template-columns:1fr}.panel{order:2;border-right:0;border-top:1px solid var(--line);padding:18px 0}.practice{order:1}
+ .decklist{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .deck{font-size:12px;padding:9px}.shell{padding:16px 12px 22px}.practice{padding:16px}
+ .hanzi{font-size:70px}.pill{display:none}
+}
+
+body{font-family:"DM Sans",Inter,ui-sans-serif,system-ui,sans-serif}
+.brand h1,.panel h3,footer{font-family:"Newsreader",Georgia,serif}
+.practice{background:transparent;border:0;border-radius:0;box-shadow:none;perspective:1100px;transform-style:preserve-3d}
+.practice.fly-out{animation:flyAway .24s cubic-bezier(.55,.05,.8,.45) forwards}
+.practice.fly-in{animation:flyIn .28s cubic-bezier(.2,.7,.25,1) both}
+@keyframes flyAway{to{opacity:0;transform:translate3d(48px,-8px,0) rotate(3deg)}}
+@keyframes flyIn{from{opacity:0;transform:translate3d(-32px,5px,0) rotate(-2deg)}to{opacity:1;transform:translate3d(0,0,0) rotate(0)}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div class="logo">e字</div><div><h1>Chinese writing practice</h1></div></div>
+ <div class="header-actions"><button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">☾</button></div>
+</header>
+<div class="layout">
+ <aside class="panel">
+  <h3>Decks</h3><div class="decklist" id="decks"></div>
+  <div class="progress" id="stats"></div>
+ </aside>
+ <main class="practice">
+  <div class="topline"><div class="eyebrow" id="deckTitle">Lesson 1: 你好</div></div>
+  <div class="modes">
+   <button class="mode active" data-mode="character">Write from character</button>
+   <button class="mode" data-mode="pinyin">Write from Pinyin</button>
+  </div>
+  <div class="prompt" id="prompt"><div class="counter" id="counter">1 / 1</div><div><div class="hanzi" id="promptChar">学</div><div class="meaning" id="promptMeta"></div></div></div>
+  <div class="canvas-wrap" id="canvasWrap"><div class="ghost" id="ghost"></div><canvas id="pad"></canvas></div>
+  <div class="tools">
+   <button class="secondary" id="lockBoard" aria-pressed="false">Lock board</button>
+   <button class="secondary" id="eraser" aria-pressed="false">Eraser: off</button>
+   <button class="secondary" id="clear">Clear board</button>
+   <button class="secondary" id="reveal">Show answer</button>
+   <button class="secondary" id="animate">Animate strokes</button>
+  </div>
+  <div class="stroke-box" id="strokeBox"><button class="stroke-close" id="closeStroke" aria-label="Close stroke order reference">×</button><h4>Stroke order reference</h4><div id="strokeView"></div></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="confidence"><strong>How confident are you?</strong><div class="rates">
+   <button class="rate" data-v="red" aria-label="Mark as learning" title="Learning"></button><button class="rate" data-v="amber" aria-label="Mark as getting there" title="Getting there"></button><button class="rate" data-v="green" aria-label="Mark as confident" title="Confident"></button>
+  </div></div>
+  <div class="tools" style="justify-content:space-between;margin-top:18px">
+   <button class="secondary" id="prev">← Previous</button><button class="primary" id="next">Next character →</button>
+  </div>
+  <div class="progress" id="deckProgress"></div>
+ </main>
+</div>
+<footer>Made by Kejia :)</footer>
+</div>
+<div id="animation"><div id="strokeViewHidden"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js"></script>
+<script>
+const lessons = {
+1:{title:"L1: 你好",items:[["一","yī"],["八","bā"],["力","lì"],["门","mén"],["马","mǎ"],["也","yě"],["女","nǚ"],["五","wǔ"],["木","mù"],["火","huǒ"],["林","lín"]]},
+2:{title:"L2: 你忙吗",items:[["丁","dīng"],["刀","dāo"],["又","yòu"],["大","dà"],["口","kǒu"],["土","tǔ"],["六","liù"],["不","bù"],["尼","ní"],["可","kě"],["吗","ma"],["呢","ne"],["妈","mā"],["哥","gē"]]},
+3:{title:"L3: 她是哪国人",items:[["人","rén"],["十","shí"],["匕","bǐ"],["中","zhōng"],["日","rì"],["贝","bèi"],["玉","yù"],["矢","shǐ"],["生","shēng"],["者","zhě"],["她","tā"],["他","tā"],["们","men"],["你","nǐ"],["那","nà"],["哪","nǎ"],["娜","nà"],["都","dōu"],["老","lǎo"],["师","shī"],["国","guó"],["医","yī"],["是","shì"]]},
+4:{title:"L4: 认识你很高兴",items:[["七","qī"],["小","xiǎo"],["心","xīn"],["水","shuǐ"],["月","yuè"],["手","shǒu"],["田","tián"],["白","bái"],["只","zhǐ"],["言","yán"],["认","rèn"],["识","shí"],["语","yǔ"],["汉","hàn"],["您","nín"],["朋","péng"],["友","yǒu"],["贵","guì"],["姓","xìng"],["叫","jiào"],["的","de"]]},
+5:{title:"L5: 餐厅在哪儿",items:[["二","èr"],["儿","ér"],["子","zǐ"],["井","jǐng"],["文","wén"],["见","jiàn"],["且","qiě"],["四","sì"],["我","wǒ"],["青","qīng"],["在","zài"],["坐","zuò"],["请","qǐng"],["问","wèn"],["这","zhè"],["进","jìn"],["再","zài"],["学","xué"],["好","hǎo"],["姐","jiě"],["用","yòng"]]},
+6:{title:"L6: 我们去游泳",items:[["九","jiǔ"],["厶","sī"],["寸","cùn"],["工","gōng"],["亡","wáng"],["三","sān"],["气","qì"],["立","lì"],["身","shēn"],["兑","duì"],["去","qù"],["有","yǒu"],["意","yì"],["思","sī"],["天","tiān"],["太","tài"],["什","shén"],["么","me"],["时","shí"],["候","hòu"],["现","xiàn"],["明","míng"],["间","jiān"],["说","shuō"],["忙","máng"],["谢","xiè"],["吗","ma"],["好","hǎo"]]},
+7:{title:"L7: 你认识不认识他",items:[["开","kāi"],["目","mù"],["下","xià"],["元","yuán"],["片","piàn"],["皮","pí"],["弓","gōng"],["长","zhǎng"],["来","lái"],["介","jiè"],["父","fù"],["巴","bā"],["习","xí"],["专","zhuān"],["业","yè"],["羊","yáng"],["术","shù"],["系","xì"],["为","wéi"],["很","hěn"],["高","gāo"],["兴","xìng"],["看","kàn"],["院","yuàn"],["名","míng"],["啊","a"],["教","jiào"],["授","shòu"],["波","bō"],["他","tā"],["张","zhāng"],["谁","shéi"],["绍","shào"],["字","zì"],["爸","bà"],["美","měi"],["加","jiā"],["拿","ná"]]},
+8:{title:"L8: 你们家有几口人",items:[["几","jǐ"],["禾","hé"],["个","gè"],["两","liǎng"],["未","wèi"],["犬","quǎn"],["云","yún"],["少","shǎo"],["士","shì"],["欠","qiàn"],["夕","xī"],["卜","bǔ"],["百","bǎi"],["家","jiā"],["照","zhào"],["和","hé"],["弟","dì"],["共","gòng"],["还","hái"],["妹","mèi"],["狗","gǒu"],["当","dāng"],["然","rán"],["真","zhēn"],["人","rén"],["爱","ài"],["没","méi"],["男","nán"],["做","zuò"],["作","zuò"],["多","duō"],["喜","xǐ"],["欢","huān"],["外","wài"]]}
+};
+const components = [
+["人","亻","person","你、他、们、什、候、做、作"],["言","讠","speech","认、识、语、请、说、谁、谢"],["心","忄 / 心","heart, feeling","忙、您、意、思"],["水","氵","water","汉、没、波"],["手","扌 / 手","hand","授、拿"],["火","灬","fire","照、然"],["犬","犭","dog","狗"],["玉","王","jade","现"],["糸","纟","silk","绍、系"],["阜 / 邑","阝","hill / town","院、那、哪、娜、都"],["辵","辶","walk","这、进、还"],["老","耂","old","老、者、都"],["女","女","woman","好、妈、她、娜、姐、姓、妹"],["口","口","mouth","吗、呢、哪、叫、可、哥、啊、和、喜"],["门","门","door","们、问、间"],["日","日","sun, day","明、时、是、照"],["月","月","moon","朋、有、明"],["土","土","earth","在、坐、去"],["囗","囗","enclosure","国、四"],["子","子","child","学、字、好"],["宀","宀","roof","家、字"],["贝","贝","shell, money","贵（见 is not 贝）"],["大","大","big","太、美"],["夕","夕","evening","多、名、外"]
+];
+const pinyinOverrides = {"吗":"ma","呢":"ne","们":"men","的":"de","么":"me","啊":"a","厶":"sī","长":"zhǎng","为":"wéi","时候":"shíhou"};
+const meanings = {
+"一":"one","八":"eight","二":"two","三":"three","四":"four","五":"five","六":"six","七":"seven","九":"nine","百":"hundred",
+"人":"person; people","女":"female; woman","男":"male","好":"good, well, fine, OK","你":"you","他":"he; him","她":"she; her","们":"plural suffix",
+"不":"not; no","吗":"question particle","呢":"follow-up question particle","也":"too; also","很":"very","忙":"busy","爸":"dad (in 爸爸)","妈":"mum (in 妈妈)",
+"哥":"elder brother (in 哥哥)","弟":"younger brother (in 弟弟)","友":"friend (in 朋友)","朋":"friend (in 朋友)","都":"both; all","国":"country; nation",
+"是":"to be","哪":"which","那":"that","谁":"who; whom","老":"old","师":"teacher (in 老师)","您":"you (polite)","这":"this","认":"to know; recognise (in 认识)",
+"识":"to know; recognise (in 认识)","高":"tall","兴":"happy; pleased (in 高兴)","语":"language","汉":"Chinese (in 汉语)","学":"to learn; to study",
+"生":"student; life","进":"to enter","来":"to come","请":"please","问":"to ask","姓":"surname","叫":"to be called","的":"possessive/modifying particle",
+"在":"to be in, on or at","哪儿":"where","坐":"to sit","谢":"to thank","再":"again","见":"to see (in 再见)","去":"to go","有":"to have",
+"意":"meaning; idea (in 意思)","思":"to think; thought (in 意思)","天":"day","太":"too; extremely","时":"time","候":"time; moment (in 时候)",
+"现":"now (in 现在)","明":"bright; tomorrow (in 明天)","间":"between; room (in 时间)","说":"to say; to speak","开":"to open; to start",
+"看":"to look at; to watch","元":"unit of currency","片":"slice; piece","皮":"skin","弓":"bow","长":"long","父":"father","巴":"part of 巴; also used phonetically",
+"习":"to practise; habit","专":"specialised","业":"field; profession","羊":"sheep","术":"skill; art","系":"department; faculty","为":"to be; for",
+"名":"name","字":"written character","爸":"dad","美":"beautiful","加":"to add","拿":"to take","几":"how many","个":"general measure word",
+"两":"two","家":"family; home","和":"and","还":"also; still","妹":"younger sister (in 妹妹)","狗":"dog","当":"to serve as; when","然":"so; thus",
+"真":"real; really","爱":"to love","没":"not; have not","做":"to do; to make","作":"to do; make","多":"many; much","喜":"to like (in 喜欢)",
+"欢":"to like (in 喜欢)","外":"outside; foreign","口":"mouth; measure word for family members","小":"little; small","木":"wood","火":"fire",
+"林":"woods; forest","门":"door","马":"horse","力":"strength","也":"also","刀":"knife","又":"again; also","大":"big; large","土":"earth",
+"丁":"surname Ding","尼":"transliteration component","可":"may; can","呢":"particle","匕":"spoon; dagger","中":"middle; China","日":"sun; day",
+"贝":"shell; money","玉":"jade","矢":"arrow","者":"person who; -er","水":"water","月":"moon; month","手":"hand","田":"field","白":"white",
+"只":"only; measure word","言":"speech; words","心":"heart; feeling","儿":"child; erhua suffix","子":"child","井":"well","文":"writing; culture",
+"且":"moreover","我":"I; me","青":"blue-green","用":"to use","厶":"private; personal","寸":"inch","工":"work","亡":"to perish; lost","气":"air; qi",
+"立":"to stand","身":"body","兑":"exchange","么":"(in 什么)","候":"(in 时候)","为":"to be; for","云":"cloud","少":"few; little","士":"scholar; soldier",
+"欠":"to owe; lack","夕":"evening","卜":"divination","犬":"dog","禾":"grain","未":"not yet","共":"together","照":"to shine; photo","当":"to act as",
+"喜":"to like (in 喜欢)","欢":"to like (in 喜欢)"
+};
+const pinyinFix = {"八":"bā","吗":"ma","呢":"ne","们":"men","的":"de","么":"me","啊":"a","厶":"sī","长":"zhǎng","为":"wéi"};
+let deckKey="1",mode="character",index=0,shown=false,drawing=false,lastPoint=null,boardLocked=false,erasing=false;
+const progress=JSON.parse(localStorage.getItem("hanziProgressV2")||"{}");
+const legacy=JSON.parse(localStorage.getItem("hanziProgress")||"{}");
+Object.entries(legacy).forEach(([ch,level])=>{if(!progress[ch])progress[ch]={confidence:level}});
+const unique=[...new Map(Object.values(lessons).flatMap(x=>x.items).map(x=>[x[0],x])).values()];
+function itemsForDeck(){
+ if(deckKey==="master")return unique;
+ if(deckKey==="components")return components.map(c=>[c[0],pinyinFix[c[0]]||"",c[2],c[3]]);
+ return lessons[deckKey].items;
+}
+function current(){return itemsForDeck()[index]}
+function record(ch){return progress[ch]||{confidence:"red"}}
+function status(ch){return record(ch).confidence||"red"}
+function save(){localStorage.setItem("hanziProgressV2",JSON.stringify(progress));renderStats()}
+function pinyin(item){return pinyinFix[item[0]]||item[1]||""}
+function meaning(item){return item.length>2&&deckKey==="components"?item[2]:(meanings[item[0]]||"")}
+function renderDecks(){
+ const root=document.getElementById("decks");root.innerHTML="";
+ const entries=[["1","Lesson 1"],["2","Lesson 2"],["3","Lesson 3"],["4","Lesson 4"],["5","Lesson 5"],["6","Lesson 6"],["7","Lesson 7"],["8","Lesson 8"],["master","Master deck"],["components","Components"]];
+ entries.forEach(([key,label])=>{const b=document.createElement("button");b.className="deck"+(key===deckKey?" active":"");const count=key==="master"?unique.length:key==="components"?components.length:lessons[key].items.length;b.innerHTML=`<span>${label}</span><span>${count}</span>`;b.onclick=()=>{deckKey=key;index=0;shown=false;renderDecks();render(true)};root.appendChild(b)});
+}
+function renderStats(){
+ const values=Object.values(progress),done=values.filter(x=>x.confidence==="green").length,learning=values.filter(x=>x.confidence==="red").length;
+ document.getElementById("stats").innerHTML=`<div class="stat"><b>${done}</b> confident</div><div class="stat"><b>${learning}</b> learning</div>`;
+}
+function render(newCard=false){
+ const list=itemsForDeck();if(index>=list.length)index=0;
+ const item=current(),ch=item[0],py=pinyin(item),def=meaning(item);
+ document.getElementById("deckTitle").textContent=deckKey==="master"?"Master deck · All lessons":deckKey==="components"?"部件 · Components":lessons[deckKey].title;
+ document.getElementById("counter").textContent=`${index+1} / ${list.length}`;
+ const prompt=document.getElementById("promptChar"),meta=document.getElementById("promptMeta");
+ if(mode==="character"){
+  prompt.textContent=ch;prompt.className="hanzi";meta.textContent=[py,def].filter(Boolean).join(" · ");
+}else{
+  prompt.textContent=py||def||"Component";prompt.className="pinyin";
+  meta.textContent=def||"Write the Chinese character for this prompt";
+}
+ document.getElementById("ghost").textContent=shown?ch:"";
+ document.getElementById("reveal").textContent=shown?"Hide answer":"Show answer";
+ document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+ document.querySelectorAll(".rate").forEach(b=>b.classList.toggle("selected",b.dataset.v===status(ch)));
+ document.getElementById("feedback").classList.remove("show");
+ document.getElementById("strokeBox").classList.remove("show");
+ document.getElementById("deckProgress").innerHTML=`<div class="stat"><b>${list.filter(x=>status(x[0])==="green").length}</b> confident</div><div class="stat"><b>${list.filter(x=>status(x[0])==="amber").length}</b> getting there</div><div class="stat"><b>${list.filter(x=>status(x[0])==="red").length}</b> learning</div>`;
+ if(newCard){clearPad();shown=false;document.getElementById("ghost").textContent="";document.getElementById("reveal").textContent="Show answer";}
+}
+function clearPad(){const c=document.getElementById("pad");const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height)}
+function resizeCanvas(preserve=true){
+ const c=document.getElementById("pad"),r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;
+ if(!r.width||!r.height)return;
+ let snapshot=null;if(preserve&&c.width&&c.height){snapshot=document.createElement("canvas");snapshot.width=c.width;snapshot.height=c.height;snapshot.getContext("2d").drawImage(c,0,0)}
+ c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);
+ const ctx=c.getContext("2d");ctx.setTransform(d,0,0,d,0,0);
+ if(snapshot)ctx.drawImage(snapshot,0,0,snapshot.width,snapshot.height,0,0,r.width,r.height);
+}
+const pad=document.getElementById("pad");
+resizeCanvas(false);
+window.addEventListener("resize",()=>resizeCanvas(true));
+function point(e){const r=pad.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function drawSegment(from,to){
+ const ctx=pad.getContext("2d");ctx.save();ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);
+ ctx.lineWidth=erasing?24:5;ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.globalCompositeOperation=erasing?"destination-out":"source-over";
+ ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();ctx.stroke();ctx.restore();
+}
+pad.addEventListener("pointerdown",e=>{if(boardLocked)return;drawing=true;pad.setPointerCapture(e.pointerId);lastPoint=point(e);drawSegment(lastPoint,{x:lastPoint.x+.1,y:lastPoint.y+.1})});
+pad.addEventListener("pointermove",e=>{if(!drawing||boardLocked)return;const p=point(e);drawSegment(lastPoint,p);lastPoint=p});
+pad.addEventListener("pointerup",()=>drawing=false);pad.addEventListener("pointercancel",()=>drawing=false);pad.addEventListener("lostpointercapture",()=>drawing=false);
+document.getElementById("lockBoard").onclick=()=>{
+ boardLocked=!boardLocked;
+ drawing=false;
+ document.getElementById("canvasWrap").classList.toggle("board-locked",boardLocked);
+ document.getElementById("lockBoard").textContent=boardLocked?"Unlock board":"Lock board";
+ document.getElementById("lockBoard").setAttribute("aria-pressed",String(boardLocked));
+};
+document.getElementById("eraser").onclick=()=>{
+ erasing=!erasing;pad.classList.toggle("eraser",erasing);
+ document.getElementById("eraser").textContent=erasing?"Eraser: on":"Eraser: off";
+ document.getElementById("eraser").setAttribute("aria-pressed",String(erasing));
+};
+document.getElementById("clear").onclick=()=>{clearPad();document.getElementById("feedback").classList.remove("show")};
+document.getElementById("reveal").onclick=()=>{shown=!shown;document.getElementById("ghost").textContent=shown?current()[0]:"";document.getElementById("reveal").textContent=shown?"Hide answer":"Show answer"};
+document.getElementById("closeStroke").onclick=()=>document.getElementById("strokeBox").classList.remove("show");
+document.getElementById("animate").onclick=()=>{
+ const ch=current()[0],box=document.getElementById("strokeBox");box.classList.add("show");document.getElementById("strokeView").innerHTML="";
+ if(ch==="火"){
+  document.getElementById("strokeView").innerHTML=`<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="火 stroke order: dot, left-falling stroke, left-falling stroke, right-falling stroke">
+   <g fill="none" stroke="var(--line)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M101 25 L92 52"/>
+    <path d="M85 75 Q69 106 34 151"/>
+    <path d="M116 76 Q110 112 93 158"/>
+    <path d="M132 79 Q151 118 169 153"/>
+   </g>
+   <g fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="220" stroke-dashoffset="220">
+    <path d="M101 25 L92 52"><animate attributeName="stroke-dashoffset" from="220" to="0" dur=".45s" fill="freeze"/></path>
+    <path d="M85 75 Q69 106 34 151"><animate attributeName="stroke-dashoffset" from="220" to="0" begin=".6s" dur=".65s" fill="freeze"/></path>
+    <path d="M116 76 Q110 112 93 158"><animate attributeName="stroke-dashoffset" from="220" to="0" begin="1.4s" dur=".65s" fill="freeze"/></path>
+    <path d="M132 79 Q151 118 169 153"><animate attributeName="stroke-dashoffset" from="220" to="0" begin="2.2s" dur=".65s" fill="freeze"/></path>
+   </g>
+  </svg>`;
+  return;
+ }
+ if(ch==="八"){
+  document.getElementById("strokeView").innerHTML=`<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="八 stroke order: left-falling stroke, then right-falling stroke">
+   <path d="M91 34 Q78 83 43 159" fill="none" stroke="var(--line)" stroke-width="8" stroke-linecap="round"/>
+   <path d="M108 34 Q126 88 158 159" fill="none" stroke="var(--line)" stroke-width="8" stroke-linecap="round"/>
+   <path d="M91 34 Q78 83 43 159" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="150" stroke-dashoffset="150"><animate attributeName="stroke-dashoffset" from="150" to="0" dur=".8s" fill="freeze"/></path>
+   <path d="M108 34 Q126 88 158 159" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="150" stroke-dashoffset="150"><animate attributeName="stroke-dashoffset" from="150" to="0" begin=".95s" dur=".8s" fill="freeze"/></path>
+  </svg>`;return;
+ }
+ if(!window.HanziWriter){document.getElementById("strokeView").textContent="Stroke animation needs an internet connection.";return}
+ try{
+  const w=HanziWriter.create("strokeView",ch,{width:190,height:190,padding:8,showOutline:true,showCharacter:false,strokeAnimationSpeed:1.1,delayBetweenStrokes:280});
+  w.animateCharacter();
+ }catch(e){document.getElementById("strokeView").textContent="Stroke data unavailable for this character."}
+};
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;shown=false;render(false)});
+function setConfidence(ch,level){
+ progress[ch]={...(progress[ch]||{}),confidence:level};
+ save();
+ document.querySelectorAll(".rate").forEach(x=>x.classList.toggle("selected",x.dataset.v===level));
+}
+document.querySelectorAll(".rate").forEach(b=>b.onclick=()=>setConfidence(current()[0],b.dataset.v));
+let flipBusy=false;
+function flipTo(change){
+  if(flipBusy)return;
+  flipBusy=true;
+  const card=document.querySelector(".practice");
+  card.classList.remove("fly-in");
+  card.classList.add("fly-out");
+  window.setTimeout(()=>{
+    const list=itemsForDeck();
+    index=(index+change+list.length)%list.length;
+    shown=false;
+    render(true);
+    card.classList.remove("fly-out");
+    card.classList.add("fly-in");
+  },240);
+  window.setTimeout(()=>{
+    card.classList.remove("fly-in");
+    flipBusy=false;
+  },540);
+}
+function nextCard(){flipTo(1)}
+document.getElementById("next").onclick=nextCard;
+document.getElementById("prev").onclick=()=>flipTo(-1);
+document.getElementById("themeToggle").onclick=()=>{
+ const root=document.documentElement,dark=root.dataset.theme!=="dark";root.dataset.theme=dark?"dark":"light";localStorage.setItem("hanziTheme",root.dataset.theme);
+ document.getElementById("themeToggle").textContent=dark?"☀":"☾";
+};
+const savedTheme=localStorage.getItem("hanziTheme")||"light";document.documentElement.dataset.theme=savedTheme;document.getElementById("themeToggle").textContent=savedTheme==="dark"?"☀":"☾";
+renderDecks();renderStats();render(true);
+</script>
+</body>
+</html>
