@@ -1,1 +1,25 @@
 # eZi
+
+A flashcard web app I am developing to help me practice writing Chinese characters.(Last updated: 30/11/26)
+
+## Live Demo
+Check out the live site here:
+
+## Features
+* **On-Screen Whiteboard:** Practice handwriting characters directly on the card, complete with a **whiteboard lock** to prevent accidental marks when zooming in on mobile/touchscreens.
+* **Stroke Order Animations:** Visual animations to guide proper stroke order.
+* **Study Mode Toggle:** Switch between practicing while looking at the target character or testing yourself from Pinyin alone.
+* **Traffic Light Sorting:** Categorise cards by confidence level to focus on tricky characters.
+* **Progress Tracking:** Automatically saves progress both to individual study decks and a combined master deck.
+* **Light & Dark Mode:** Switch themes for comfortable studying anytime.
+
+## Built With
+* HTML5
+* CSS3
+* JavaScript (Vanilla)
+* [Hanzi Writer](https://hanziwriter.org) (for stroke order animations)
+* Developed with assistance from ChatGPT
+
+## Current Status / Roadmap
+* [ ] Ensure each character shown in text matches the animation
+* [ ] More decks when Semester 2 starts!
