@@ -1,6 +1,6 @@
 # eZi (e字)
 
-A flashcard web app I am developing to help me practice writing Chinese characters. (Last updated: 30/11/26)
+A flashcard web app I am developing to help me practice writing Chinese characters. (Uploaded: 30/11/26, Last updated: 17/12/26)
 
 ## Live Demo
 Check out the live site [here](https://deej1810.github.io/eZi/)
@@ -21,6 +21,7 @@ Check out the live site [here](https://deej1810.github.io/eZi/)
 * Developed with assistance from ChatGPT
 
 ## Current Status / Roadmap
+* [ ] Added filters to decks so you can view characters by confidence level (17/12/26)
 * [ ] Ensure each character shown in text matches the animation (known bugs: 八, 火, etc)
 * [ ] Fix accidental hints in Pinyin mode e.g. mā being mum (in 妈妈)
 * [ ] Add multiple-choice quiz mode (e.g. guessing the correct character based off the Pinyin and vice versa) – perhaps branching off into reading + writing?
