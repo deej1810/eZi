@@ -75,8 +75,15 @@ header{display:flex;align-items:center;justify-content:space-between;border-bott
 .confidence strong{font-size:13px}
 .rates{display:flex;gap:7px;flex-wrap:wrap}
 .rate{width:38px;height:30px;padding:0;border-radius:7px;border:2px solid transparent}
-.rate[data-v="red"]{background:#d94b50}.rate[data-v="amber"]{background:#e6ad35}.rate[data-v="green"]{background:#3d9368}
+.rate[data-v="red"]{background:#d94b50}.rate[data-v="amber"]{background:#e6ad35}.rate[data-v="green"]{background:#3d9368}.rate[data-v="grey"]{background:#96938f}
 .rate.selected{outline:2px solid var(--ink);outline-offset:2px}
+.rate:disabled,.secondary:disabled{opacity:.35;cursor:not-allowed}
+.confidence-filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 15px}
+.filter-label{color:var(--muted);font-size:12px;margin-right:3px}
+.filter{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:7px 10px;font-size:12px;transition:.15s ease}
+.filter span{font-size:11px;opacity:.7;margin-left:3px}
+.filter:hover{border-color:var(--accent)}
+.filter.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .rate:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .progress{display:flex;gap:13px;flex-wrap:wrap;margin:15px 0 0}
 .stat{font-size:12px;color:var(--muted)}.stat b{color:var(--ink);font-size:15px;margin-right:4px}
@@ -123,6 +130,14 @@ body{font-family:"DM Sans",Inter,ui-sans-serif,system-ui,sans-serif}
    <button class="mode active" data-mode="character">Write from character</button>
    <button class="mode" data-mode="pinyin">Write from Pinyin</button>
   </div>
+  <div class="confidence-filters" aria-label="Filter characters by confidence">
+   <span class="filter-label">Show:</span>
+   <button class="filter active" data-filter="all">All <span></span></button>
+   <button class="filter" data-filter="grey">Not yet learned <span></span></button>
+   <button class="filter" data-filter="red">Learning <span></span></button>
+   <button class="filter" data-filter="amber">Getting there <span></span></button>
+   <button class="filter" data-filter="green">Confident <span></span></button>
+  </div>
   <div class="prompt" id="prompt"><div class="counter" id="counter">1 / 1</div><div><div class="hanzi" id="promptChar">学</div><div class="meaning" id="promptMeta"></div></div></div>
   <div class="canvas-wrap" id="canvasWrap"><div class="ghost" id="ghost"></div><canvas id="pad"></canvas></div>
   <div class="tools">
@@ -135,7 +150,7 @@ body{font-family:"DM Sans",Inter,ui-sans-serif,system-ui,sans-serif}
   <div class="stroke-box" id="strokeBox"><button class="stroke-close" id="closeStroke" aria-label="Close stroke order reference">×</button><h4>Stroke order reference</h4><div id="strokeView"></div></div>
   <div class="feedback" id="feedback"></div>
   <div class="confidence"><strong>How confident are you?</strong><div class="rates">
-   <button class="rate" data-v="red" aria-label="Mark as learning" title="Learning"></button><button class="rate" data-v="amber" aria-label="Mark as getting there" title="Getting there"></button><button class="rate" data-v="green" aria-label="Mark as confident" title="Confident"></button>
+   <button class="rate" data-v="red" aria-label="Mark as learning" title="Learning"></button><button class="rate" data-v="amber" aria-label="Mark as getting there" title="Getting there"></button><button class="rate" data-v="green" aria-label="Mark as confident" title="Confident"></button><button class="rate" data-v="grey" aria-label="Mark as not yet learned" title="Not yet learned"></button>
   </div></div>
   <div class="tools" style="justify-content:space-between;margin-top:18px">
    <button class="secondary" id="prev">← Previous</button><button class="primary" id="next">Next character →</button>
@@ -189,7 +204,7 @@ const meanings = {
 "喜":"to like (in 喜欢)","欢":"to like (in 喜欢)"
 };
 const pinyinFix = {"八":"bā","吗":"ma","呢":"ne","们":"men","的":"de","么":"me","啊":"a","厶":"sī","长":"zhǎng","为":"wéi"};
-let deckKey="1",mode="character",index=0,shown=false,drawing=false,lastPoint=null,boardLocked=false,erasing=false;
+let deckKey="1",mode="character",index=0,shown=false,drawing=false,lastPoint=null,boardLocked=false,erasing=false,confidenceFilter="all";
 const progress=JSON.parse(localStorage.getItem("hanziProgressV2")||"{}");
 const legacy=JSON.parse(localStorage.getItem("hanziProgress")||"{}");
 Object.entries(legacy).forEach(([ch,level])=>{if(!progress[ch])progress[ch]={confidence:level}});
@@ -199,9 +214,13 @@ function itemsForDeck(){
  if(deckKey==="components")return components.map(c=>[c[0],pinyinFix[c[0]]||"",c[2],c[3]]);
  return lessons[deckKey].items;
 }
-function current(){return itemsForDeck()[index]}
-function record(ch){return progress[ch]||{confidence:"red"}}
-function status(ch){return record(ch).confidence||"red"}
+function filteredItems(){
+ const items=itemsForDeck();
+ return confidenceFilter==="all"?items:items.filter(item=>status(item[0])===confidenceFilter);
+}
+function current(){return filteredItems()[index]}
+function record(ch){return progress[ch]||{confidence:"grey"}}
+function status(ch){return record(ch).confidence||"grey"}
 function save(){localStorage.setItem("hanziProgressV2",JSON.stringify(progress));renderStats()}
 function pinyin(item){return pinyinFix[item[0]]||item[1]||""}
 function meaning(item){return item.length>2&&deckKey==="components"?item[2]:(meanings[item[0]]||"")}
@@ -214,26 +233,57 @@ function renderStats(){
  const values=Object.values(progress),done=values.filter(x=>x.confidence==="green").length,learning=values.filter(x=>x.confidence==="red").length;
  document.getElementById("stats").innerHTML=`<div class="stat"><b>${done}</b> confident</div><div class="stat"><b>${learning}</b> learning</div>`;
 }
-function render(newCard=false){
- const list=itemsForDeck();if(index>=list.length)index=0;
- const item=current(),ch=item[0],py=pinyin(item),def=meaning(item);
- document.getElementById("deckTitle").textContent=deckKey==="master"?"Master deck · All lessons":deckKey==="components"?"部件 · Components":lessons[deckKey].title;
- document.getElementById("counter").textContent=`${index+1} / ${list.length}`;
- const prompt=document.getElementById("promptChar"),meta=document.getElementById("promptMeta");
- if(mode==="character"){
-  prompt.textContent=ch;prompt.className="hanzi";meta.textContent=[py,def].filter(Boolean).join(" · ");
-}else{
-  prompt.textContent=py||def||"Component";prompt.className="pinyin";
-  meta.textContent=def||"Write the Chinese character for this prompt";
+function renderFilters(){
+ const items=itemsForDeck();
+ document.querySelectorAll(".filter").forEach(button=>{
+  const filter=button.dataset.filter;
+  const count=filter==="all"?items.length:items.filter(item=>status(item[0])===filter).length;
+  button.classList.toggle("active",filter===confidenceFilter);
+  button.querySelector("span").textContent=`(${count})`;
+ });
 }
- document.getElementById("ghost").textContent=shown?ch:"";
- document.getElementById("reveal").textContent=shown?"Hide answer":"Show answer";
+function render(newCard=false){
+ const allItems=itemsForDeck(),list=filteredItems();
+ if(index>=list.length)index=0;
+ const title=deckKey==="master"?"Master deck · All lessons":deckKey==="components"?"部件 · Components":lessons[deckKey].title;
+ document.getElementById("deckTitle").textContent=title;
+ document.getElementById("counter").textContent=list.length?`${index+1} / ${list.length}`:"0 / 0";
+ renderFilters();
+
+ const prompt=document.getElementById("promptChar"),meta=document.getElementById("promptMeta");
+ const hasItem=list.length>0,reveal=document.getElementById("reveal"),animate=document.getElementById("animate");
+ document.querySelectorAll(".rate").forEach(b=>{
+  b.classList.toggle("selected",hasItem&&b.dataset.v===status(list[index][0]));
+  b.disabled=!hasItem;
+ });
+ reveal.disabled=!hasItem;
+ animate.disabled=!hasItem;
+ document.getElementById("prev").disabled=list.length<=1;
+ document.getElementById("next").disabled=list.length<=1;
+
+ if(!hasItem){
+  prompt.textContent="No characters in this filter";
+  prompt.className="pinyin";
+  meta.textContent="Choose another confidence filter, or mark characters in a different category.";
+  shown=false;
+  document.getElementById("ghost").textContent="";
+  reveal.textContent="Show answer";
+ }else{
+  const item=list[index],ch=item[0],py=pinyin(item),def=meaning(item);
+  if(mode==="character"){
+   prompt.textContent=ch;prompt.className="hanzi";meta.textContent=[py,def].filter(Boolean).join(" · ");
+  }else{
+   prompt.textContent=py||def||"Component";prompt.className="pinyin";
+   meta.textContent=def||"Write the Chinese character for this prompt";
+  }
+  document.getElementById("ghost").textContent=shown?ch:"";
+  reveal.textContent=shown?"Hide answer":"Show answer";
+ }
  document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
- document.querySelectorAll(".rate").forEach(b=>b.classList.toggle("selected",b.dataset.v===status(ch)));
  document.getElementById("feedback").classList.remove("show");
  document.getElementById("strokeBox").classList.remove("show");
- document.getElementById("deckProgress").innerHTML=`<div class="stat"><b>${list.filter(x=>status(x[0])==="green").length}</b> confident</div><div class="stat"><b>${list.filter(x=>status(x[0])==="amber").length}</b> getting there</div><div class="stat"><b>${list.filter(x=>status(x[0])==="red").length}</b> learning</div>`;
- if(newCard){clearPad();shown=false;document.getElementById("ghost").textContent="";document.getElementById("reveal").textContent="Show answer";}
+ document.getElementById("deckProgress").innerHTML=`<div class="stat"><b>${allItems.filter(x=>status(x[0])==="grey").length}</b> not yet learned</div><div class="stat"><b>${allItems.filter(x=>status(x[0])==="red").length}</b> learning</div><div class="stat"><b>${allItems.filter(x=>status(x[0])==="amber").length}</b> getting there</div><div class="stat"><b>${allItems.filter(x=>status(x[0])==="green").length}</b> confident</div>`;
+ if(newCard){clearPad();shown=false;document.getElementById("ghost").textContent="";reveal.textContent="Show answer";}
 }
 function clearPad(){const c=document.getElementById("pad");const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height)}
 function resizeCanvas(preserve=true){
@@ -270,10 +320,11 @@ document.getElementById("eraser").onclick=()=>{
  document.getElementById("eraser").setAttribute("aria-pressed",String(erasing));
 };
 document.getElementById("clear").onclick=()=>{clearPad();document.getElementById("feedback").classList.remove("show")};
-document.getElementById("reveal").onclick=()=>{shown=!shown;document.getElementById("ghost").textContent=shown?current()[0]:"";document.getElementById("reveal").textContent=shown?"Hide answer":"Show answer"};
+document.getElementById("reveal").onclick=()=>{const item=current();if(!item)return;shown=!shown;document.getElementById("ghost").textContent=shown?item[0]:"";document.getElementById("reveal").textContent=shown?"Hide answer":"Show answer"};
 document.getElementById("closeStroke").onclick=()=>document.getElementById("strokeBox").classList.remove("show");
 document.getElementById("animate").onclick=()=>{
- const ch=current()[0],box=document.getElementById("strokeBox");box.classList.add("show");document.getElementById("strokeView").innerHTML="";
+ const item=current();if(!item)return;
+ const ch=item[0],box=document.getElementById("strokeBox");box.classList.add("show");document.getElementById("strokeView").innerHTML="";
  if(ch==="火"){
   document.getElementById("strokeView").innerHTML=`<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="火 stroke order: dot, left-falling stroke, left-falling stroke, right-falling stroke">
    <g fill="none" stroke="var(--line)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
@@ -309,9 +360,18 @@ document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{mode=b.dataset.mode
 function setConfidence(ch,level){
  progress[ch]={...(progress[ch]||{}),confidence:level};
  save();
- document.querySelectorAll(".rate").forEach(x=>x.classList.toggle("selected",x.dataset.v===level));
+ const remaining=filteredItems();
+ if(confidenceFilter!=="all"&&confidenceFilter!==level){
+  index=Math.min(index,Math.max(0,remaining.length-1));
+ }
+ render();
 }
-document.querySelectorAll(".rate").forEach(b=>b.onclick=()=>setConfidence(current()[0],b.dataset.v));
+document.querySelectorAll(".rate").forEach(b=>b.onclick=()=>{const item=current();if(item)setConfidence(item[0],b.dataset.v)});
+document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{
+ confidenceFilter=b.dataset.filter;
+ index=0;shown=false;
+ render(true);
+});
 let flipBusy=false;
 function flipTo(change){
   if(flipBusy)return;
@@ -320,7 +380,11 @@ function flipTo(change){
   card.classList.remove("fly-in");
   card.classList.add("fly-out");
   window.setTimeout(()=>{
-    const list=itemsForDeck();
+    const list=filteredItems();
+    if(!list.length){
+     index=0;shown=false;render(true);
+     card.classList.remove("fly-out");flipBusy=false;return;
+    }
     index=(index+change+list.length)%list.length;
     shown=false;
     render(true);
