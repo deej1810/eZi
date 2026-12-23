@@ -1,6 +1,6 @@
 # eZi (e字)
 
-A flashcard web app I am developing to help me practice writing Chinese characters. (Uploaded: 30/11/26, Last updated: 17/12/26)
+A flashcard web app I am developing to help me practice writing Chinese characters. Project is still in its early stages but I'll try to work my way through bugs as quickly as I can. (Uploaded: 30/11/26, Last updated: 17/12/26)
 
 ## Live Demo
 Check out the live site [here](https://deej1810.github.io/eZi/)
